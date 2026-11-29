@@ -5,6 +5,11 @@
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
+  # No legacy channels: <nixpkgs> (nix-shell -p, import <nixpkgs>) and the
+  # `nixpkgs` registry entry then resolve to this flake's locked nixpkgs,
+  # which nixosSystem already wires up via nixpkgs.flake.source.
+  nix.channel.enable = false;
+
   nix.gc = {
     automatic = true;
     dates = "weekly";

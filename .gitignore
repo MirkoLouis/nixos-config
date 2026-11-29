@@ -1,0 +1,21 @@
+# ── Local docs (design notes, plans) — kept out of the repo ────────────────
+docs/
+
+# ── Nix build outputs ──────────────────────────────────────────────────────
+result
+result-*
+
+# ── Dev-shell / tool caches ────────────────────────────────────────────────
+.direnv/
+.superpowers/
+
+# ── Editor and OS cruft ────────────────────────────────────────────────────
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+.DS_Store
+
+# ── Home Manager backups of replaced dotfiles (should never land here) ─────
+*.bak

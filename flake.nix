@@ -24,6 +24,11 @@
         modules = [
           inputs.lanzaboote.nixosModules.lanzaboote
           ./configuration.nix
+
+          # Record the git commit this generation was built from
+          # (`nixos-version --configuration-revision`); dirty trees get the
+          # "-dirty" revision instead
+          { system.configurationRevision = self.rev or self.dirtyRev or null; }
           chaotic.nixosModules.default
 
           home-manager.nixosModules.home-manager

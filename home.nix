@@ -1,24 +1,19 @@
-{ config, pkgs, lib, inputs, ... }:
+{ config, pkgs, lib, inputs, palette, ... }:
 
-let
-  # A user service that runs only in the UWSM Hyprland session (not Plasma)
-  hyprlandService = description: command: {
-    Unit = {
-      Description = description;
-      PartOf = [ "wayland-session@hyprland.desktop.target" ];
-      After  = [ "wayland-session@hyprland.desktop.target" ];
-    };
-    Service = {
-      ExecStart = command;
-      Restart = "on-failure";
-    };
-    Install.WantedBy = [ "wayland-session@hyprland.desktop.target" ];
-  };
-in
 {
-  imports = [ 
-    ./fish-db-functions.nix 
+  imports = [
+    ./fish-db-functions.nix
+
+    # ── Hyprland session (compositor, idle, bar, launcher, colors, scripts) ─
+    ./home/scripts.nix
+    ./home/hyprland.nix
+    ./home/ashell.nix
+    ./home/rofi.nix
+    ./home/wallust.nix
   ];
+
+  # Shared Dracula palette + fonts, available to every home module as `palette`
+  _module.args.palette = import ./home/theme.nix;
 
   home.username = "mirkolouis";
   home.homeDirectory = "/home/mirkolouis";
@@ -107,7 +102,7 @@ in
   programs.kitty = {
     enable = true;
     font = {
-      name = "Inconsolata Nerd Font Mono";
+      name = palette.font.mono;
       size = 12;
     };
     settings = {
@@ -130,43 +125,43 @@ in
       wheel_scroll_multiplier = "5.0";
       sync_to_monitor = "yes";
 
-      # Dracula Theme Configuration
-      foreground = "#f8f8f2";
-      background = "#282a36";
-      selection_foreground = "#ffffff";
-      selection_background = "#44475a";
-      url_color = "#8be9fd";
-      
-      color0  = "#21222c";
-      color8  = "#6272a4";
-      color1  = "#ff5555";
-      color9  = "#ff6e6e";
-      color2  = "#50fa7b";
-      color10 = "#69ff94";
-      color3  = "#f1fa8c";
-      color11 = "#ffffa5";
-      color4  = "#bd93f9";
-      color12 = "#d6acff";
-      color5  = "#ff79c6";
-      color13 = "#ff92df";
-      color6  = "#8be9fd";
-      color14 = "#a4ffff";
-      color7  = "#f8f8f2";
-      color15 = "#ffffff";
-      
-      cursor = "#f8f8f2";
+      # Dracula Theme Configuration (colors from home/theme.nix)
+      foreground = "#${palette.fg}";
+      background = "#${palette.bg}";
+      selection_foreground = "#${palette.white}";
+      selection_background = "#${palette.currentLine}";
+      url_color = "#${palette.cyan}";
+
+      color0  = "#${palette.black}";
+      color8  = "#${palette.comment}";
+      color1  = "#${palette.red}";
+      color9  = "#${palette.brightRed}";
+      color2  = "#${palette.green}";
+      color10 = "#${palette.brightGreen}";
+      color3  = "#${palette.yellow}";
+      color11 = "#${palette.brightYellow}";
+      color4  = "#${palette.purple}";
+      color12 = "#${palette.brightPurple}";
+      color5  = "#${palette.pink}";
+      color13 = "#${palette.brightPink}";
+      color6  = "#${palette.cyan}";
+      color14 = "#${palette.brightCyan}";
+      color7  = "#${palette.fg}";
+      color15 = "#${palette.white}";
+
+      cursor = "#${palette.fg}";
       cursor_text_color = "background";
-      
-      active_tab_foreground = "#282a36";
-      active_tab_background = "#f8f8f2";
-      inactive_tab_foreground = "#282a36";
-      inactive_tab_background = "#6272a4";
-      
-      mark1_foreground = "#282a36";
-      mark1_background = "#ff5555";
-      
-      active_border_color = "#f8f8f2";
-      inactive_border_color = "#6272a4";
+
+      active_tab_foreground = "#${palette.bg}";
+      active_tab_background = "#${palette.fg}";
+      inactive_tab_foreground = "#${palette.bg}";
+      inactive_tab_background = "#${palette.comment}";
+
+      mark1_foreground = "#${palette.bg}";
+      mark1_background = "#${palette.red}";
+
+      active_border_color = "#${palette.fg}";
+      inactive_border_color = "#${palette.comment}";
 
       allow_remote_control = "socket-only";
       listen_on = "unix:/tmp/kitty-{kitty_pid}.sock";
@@ -177,37 +172,37 @@ in
     enable = true;
     settings = {
       global = {
-        background = "#282a36";
-        foreground = "#f8f8f2";
-        frame_color = "#bd93f9"; 
+        background = "#${palette.bg}";
+        foreground = "#${palette.fg}";
+        frame_color = "#${palette.purple}";
         separator_color = "frame";
         separator_height = 11;
-        font = "Inconsolata Nerd Font Mono 12";
+        font = "${palette.font.mono} 12";
         fullscreen = "pushback"; 
         follow = "keyboard"; 
       };
 
       urgency_low = {
-        background = "#282a36";
-        foreground = "#f8f8f2";
-        frame_color = "#50fa7b";
-        highlight = "#50fa7b";
+        background = "#${palette.bg}";
+        foreground = "#${palette.fg}";
+        frame_color = "#${palette.green}";
+        highlight = "#${palette.green}";
         timeout = 4;
       };
 
       urgency_normal = {
-        background = "#282a36";
-        foreground = "#f8f8f2";
-        frame_color = "#f1fa8c";
-        highlight = "#f1fa8c";
+        background = "#${palette.bg}";
+        foreground = "#${palette.fg}";
+        frame_color = "#${palette.yellow}";
+        highlight = "#${palette.yellow}";
         timeout = 6;
       };
 
       urgency_critical = {
-        background = "#282a36";
-        foreground = "#f8f8f2";
-        frame_color = "#ff5555";
-        highlight = "#ff5555";
+        background = "#${palette.bg}";
+        foreground = "#${palette.fg}";
+        frame_color = "#${palette.red}";
+        highlight = "#${palette.red}";
         timeout = 0;
       };
     };
@@ -218,12 +213,6 @@ in
     notify = true;      # Enables notify-send popups through Dunst
     automount = true;   # Automatically mounts the drive so it appears in Nautilus instantly
     tray = "never";
-  };
-
-  systemd.user.services = {
-    ashell      = hyprlandService "ashell status bar"   "${pkgs.ashell}/bin/ashell";
-    hypridle    = hyprlandService "Hyprland idle daemon" "${pkgs.hypridle}/bin/hypridle";
-    awww-daemon = hyprlandService "Wallpaper daemon"     "${pkgs.awww}/bin/awww-daemon";
   };
 
   services.cliphist = {
@@ -243,20 +232,26 @@ in
     if not set -q CONTAINER_ID
         fish_add_path /home/mirkolouis/.local/bin
 
-        # ── NixOS rebuild + auto commit/push ────────────────────────────────
-        function __nixos_rebuild
-            git -C /etc/nixos add .
-            and sudo nixos-rebuild switch --flake /etc/nixos/#MirkoInNIXOS
-        end
+        # ── NixOS: commit, rebuild from the clean tree, push ────────────────
+        # Committing first means the flake is never "dirty" (no warning) and
+        # each generation records its commit (nixos-version
+        # --configuration-revision). A failed build undoes the commit and
+        # leaves the changes staged.
 
-        # usage: __nixos_commit_push <default message> [message from user]
-        function __nixos_commit_push
+        # Stage everything and commit it.
+        # usage: __nixos_commit <default message> [message from user]
+        # returns 0 = committed, 1 = nothing to commit, 2 = commit failed
+        function __nixos_commit
             set -l repo /etc/nixos
-            git -C $repo add .
+            git -C $repo add .; or return 2
+
+            # Nothing changed: caller rebuilds without committing
             if git -C $repo diff --cached --quiet
                 echo "No config changes to commit."
-                return 0
+                return 1
             end
+
+            # Show what goes in, then ask for a message (Enter = default)
             echo
             git -C $repo status --short
             set -l msg $argv[2]
@@ -264,25 +259,60 @@ in
                 read -P "Commit message (Enter = \"$argv[1]\"): " msg
             end
             test -z "$msg"; and set msg $argv[1]
-            git -C $repo commit -m "$msg"
-            and git -C $repo push
+            git -C $repo commit -m "$msg"; or return 2
         end
 
-        function nixos-update --description "Rebuild, then commit & push /etc/nixos"
-            __nixos_rebuild; or return 1
-            __nixos_commit_push "update "(date '+%Y-%m-%d %H:%M') (string join " " $argv)
+        # Commit, switch, then push; undo the commit only if the build failed.
+        # usage: __nixos_apply <default message> [message from user]
+        function __nixos_apply
+            set -l repo /etc/nixos
+
+            # 1. Commit (or note that there is nothing to commit)
+            __nixos_commit $argv[1] $argv[2]
+            set -l commit_state $status
+            if test $commit_state -eq 2
+                echo "Commit failed; nothing was rebuilt."
+                return 1
+            end
+
+            # 2. Switch; remember the running generation to tell a failed
+            #    build (unchanged) from a failed activation (changed)
+            set -l before (readlink /run/current-system)
+            sudo nixos-rebuild switch --flake $repo/#MirkoInNIXOS
+            set -l switch_state $status
+            set -l after (readlink /run/current-system)
+
+            # 3a. Build failed: drop the commit, keep the changes staged
+            if test $switch_state -ne 0; and test "$before" = "$after"
+                if test $commit_state -eq 0
+                    git -C $repo reset --soft HEAD~1
+                    echo "Build failed: commit undone, changes left staged."
+                end
+                return 1
+            end
+
+            # 3b. New generation is live (even if activation reported errors)
+            if test $switch_state -ne 0
+                echo "Warning: switched, but activation reported errors (see above)."
+            end
+            if test $commit_state -eq 0
+                git -C $repo push
+            end
+            return $switch_state
         end
 
-        function nixos-upgrade --description "Update all flake inputs, rebuild, commit & push"
+        function nixos-update --description "Commit, rebuild & push /etc/nixos"
+            __nixos_apply "update "(date '+%Y-%m-%d %H:%M') (string join " " $argv)
+        end
+
+        function nixos-upgrade --description "Update all flake inputs, commit, rebuild & push"
             nix flake update --flake /etc/nixos; or return 1
-            __nixos_rebuild; or return 1
-            __nixos_commit_push "flake update "(date +%Y-%m-%d) (string join " " $argv)
+            __nixos_apply "flake update "(date +%Y-%m-%d) (string join " " $argv)
         end
 
-        function nixos-upgrade-safe --description "Update nixpkgs + home-manager only, rebuild, commit & push"
+        function nixos-upgrade-safe --description "Update nixpkgs + home-manager only, commit, rebuild & push"
             nix flake update nixpkgs home-manager --flake /etc/nixos; or return 1
-            __nixos_rebuild; or return 1
-            __nixos_commit_push "flake update (safe) "(date +%Y-%m-%d) (string join " " $argv)
+            __nixos_apply "flake update (safe) "(date +%Y-%m-%d) (string join " " $argv)
         end
 
         alias nixos-bios="systemctl reboot --firmware-setup"
