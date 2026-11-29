@@ -209,6 +209,42 @@ in
     ];
   };
 
+  # ══ Clipboard history (SUPER+V) ════════════════════════════════════════════
+  services.cliphist = {
+    enable = true;
+    allowImages = true;
+    extraOptions = [ "-max-items" "20" ];
+    systemdTargets = [ session ];
+  };
+
+  # ══ Power menu (SUPER+M) ═══════════════════════════════════════════════════
+  xdg.configFile."wlogout/layout".text = ''
+    {
+        "label" : "suspend",
+        "action" : "systemctl suspend",
+        "text" : "Suspend",
+        "keybind" : "u"
+    }
+    {
+        "label" : "logout",
+        "action" : "uwsm stop",
+        "text" : "Logout",
+        "keybind" : "e"
+    }
+    {
+        "label" : "shutdown",
+        "action" : "systemctl poweroff",
+        "text" : "Shutdown",
+        "keybind" : "s"
+    }
+    {
+        "label" : "reboot",
+        "action" : "systemctl reboot",
+        "text" : "Reboot",
+        "keybind" : "r"
+    }
+  '';
+
   # ══ Hyprland-only user services ═════════════════════════════════════════════
   systemd.user.services = {
     ashell      = hyprlandService "ashell status bar" "${pkgs.ashell}/bin/ashell";

@@ -1,3 +1,8 @@
+# ══ MirkoInNIXOS flake (start here) ═════════════════════════════════════════
+#   flake.nix          inputs (nixpkgs, chaotic, home-manager, lanzaboote)
+#   configuration.nix  system index  → system/*.nix
+#   home.nix           user index    → home/*.nix
+#   README.md          "Where do I change…?" lookup table
 {
   description = "Declarative NixOS Flake Configuration for MirkoInNIXOS";
 
@@ -23,7 +28,7 @@
         specialArgs = { inherit inputs; };
         modules = [
           inputs.lanzaboote.nixosModules.lanzaboote
-          ./configuration.nix
+          ./configuration.nix            # system settings (index → system/)
 
           # Record the git commit this generation was built from
           # (`nixos-version --configuration-revision`); dirty trees get the
@@ -40,8 +45,8 @@
 
             home-manager.users.mirkolouis = {
               imports = [
-                ./home.nix
-              ];              
+                ./home.nix               # user settings (index → home/)
+              ];
             };
           }
         ];
