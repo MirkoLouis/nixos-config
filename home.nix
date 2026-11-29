@@ -2,8 +2,8 @@
 
 # ══ Home Manager entry for mirkolouis (index) ════════════════════════════════
 # Everything for the user environment lives in home/. This file only says who
-# the user is and where each topic lives. README.md → "Where do I change…?"
-# maps common tasks to the exact file.
+# the user is and where each topic lives. README.md → "Where is where?"
+# lists what each file contains.
 
 {
   imports = [

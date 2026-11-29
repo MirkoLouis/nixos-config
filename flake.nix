@@ -2,7 +2,7 @@
 #   flake.nix          inputs (nixpkgs, chaotic, home-manager, lanzaboote)
 #   configuration.nix  system index  → system/*.nix
 #   home.nix           user index    → home/*.nix
-#   README.md          "Where do I change…?" lookup table
+#   README.md          "Where is where?" (what each file contains)
 {
   description = "Declarative NixOS Flake Configuration for MirkoInNIXOS";
 

@@ -86,7 +86,9 @@
     enable = true;
     settings = {
       logo = {
-        source = "/home/mirkolouis/Projects/frover.txt";
+        # Braille-art logo kept in the repo root (frover.txt); copied into the
+        # Nix store, so it can't go missing or drift from the commit
+        source = "${../frover.txt}";
         type = "file";
         padding = {
           top = 2;
