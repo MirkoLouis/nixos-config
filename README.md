@@ -46,12 +46,12 @@ login-video.mp4, MatrixType-Regular.ttf   SDDM theme assets
 | `nixos-update [msg]` | `git add .` + commit, `nixos-rebuild switch` from the clean tree, then push. If the build fails, the commit is undone (`git reset --soft HEAD~1`) and the changes stay staged |
 | `nixos-upgrade [msg]` | update **all** flake inputs, then as above |
 | `nixos-upgrade-safe [msg]` | update only `nixpkgs` + `home-manager` (kernel/chaotic stay pinned) |
-
-Each generation records the commit it was built from:
-`nixos-version --configuration-revision`.
 | `nixos-cleanup` | garbage-collect generations older than 7 days |
 | `nixos-optimize` | dedupe the Nix store |
 | `nixos-bios` | reboot into firmware setup |
+
+Each generation records the commit it was built from:
+`nixos-version --configuration-revision`.
 
 Flakes only see files tracked by git, so new files must be `git add`ed
 before a manual `nixos-rebuild` (the functions above do it for you).

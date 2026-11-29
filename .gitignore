@@ -1,9 +1,9 @@
 # ── Local docs (design notes, plans) — kept out of the repo ────────────────
-docs/
+/docs/
 
-# ── Nix build outputs ──────────────────────────────────────────────────────
-result
-result-*
+# ── Nix build outputs (the symlinks nixos-rebuild/nix build drop here) ─────
+/result
+/result-*
 
 # ── Dev-shell / tool caches ────────────────────────────────────────────────
 .direnv/

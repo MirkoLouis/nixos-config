@@ -27,7 +27,10 @@ copy_cmd() {
 }
 
 # ── 1. Fetch Keybinds from Hyprland ──────────────────────────────────────────
-mapfile -t BIND_LINES < <(hyprctl binds -j | jq -r \
+# Render `hyprctl binds -j` as one markup row per bind (fails if hyprctl or
+# jq fails, thanks to pipefail)
+render_binds() {
+  hyprctl binds -j | jq -r \
   --arg purple "#$COLOR_PURPLE" --arg comment "#$COLOR_COMMENT" --arg fg "#$COLOR_FG" '
   map(select(.has_description == true))
   | map(select(
@@ -57,7 +60,22 @@ mapfile -t BIND_LINES < <(hyprctl binds -j | jq -r \
       | "<span color=\"\($purple)\" weight=\"bold\">\($padded | @html)</span> <span color=\"\($comment)\">→</span> <span color=\"\($fg)\">\(.desc | @html)</span>"
     )
   | .[]
-')
+'
+}
+
+# Error handler: if the binds can't be read, say so (notification + a visible
+# row) instead of showing silently empty columns; the tips still work
+BIND_LINES=()
+BIND_ERR=$(mktemp)
+trap 'rm -f "$BIND_ERR"' EXIT
+if BIND_TEXT=$(render_binds 2> "$BIND_ERR"); then
+  if [ -n "$BIND_TEXT" ]; then
+    mapfile -t BIND_LINES <<< "$BIND_TEXT"
+  fi
+else
+  notify-send -u critical "Cheatsheet" "Could not read keybinds from Hyprland: $(head -c 200 "$BIND_ERR")"
+  BIND_LINES=("<span color='#$COLOR_RED' weight='bold'>⚠  Could not read keybinds (hyprctl/jq failed)</span>")
+fi
 
 # ── 2. Define Column 3 Items (Guides, Nix, Aliases) ──────────────────────────
 ARROW="<span color='#$COLOR_COMMENT'>→</span>"

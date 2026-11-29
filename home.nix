@@ -51,6 +51,10 @@
 
   programs.git.enable = true;
 
+  # python3 for the global git commit-msg hook (~/.config/git/hooks/dispatch.py,
+  # 72-column check); without it the hook skips the check on this host
+  home.packages = [ pkgs.python3 ];
+
   programs.gh = {
     enable = true;
     gitCredentialHelper.enable = true;
@@ -295,8 +299,15 @@
             if test $switch_state -ne 0
                 echo "Warning: switched, but activation reported errors (see above)."
             end
-            if test $commit_state -eq 0
-                git -C $repo push
+
+            # 4. Push everything the upstream lacks: this commit, or one a
+            #    previous failed push left behind (no upstream → nothing to do)
+            set -l ahead (git -C $repo rev-list --count '@{upstream}..HEAD' 2>/dev/null)
+            if test -n "$ahead"; and test "$ahead" -gt 0
+                if not git -C $repo push
+                    echo "Push failed: $ahead commit(s) not pushed; the next nixos-update retries."
+                    return 1
+                end
             end
             return $switch_state
         end

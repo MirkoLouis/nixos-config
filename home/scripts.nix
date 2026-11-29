@@ -37,6 +37,7 @@ let
     COLOR_ORANGE       = palette.orange;
     COLOR_PINK         = palette.pink;
     COLOR_PURPLE       = palette.purple;
+    COLOR_RED          = palette.red;
     COLOR_YELLOW       = palette.yellow;
   };
 

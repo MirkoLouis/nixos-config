@@ -22,8 +22,13 @@ list_wallpapers() {
   done
 }
 
-# 1. Let the user pick; Escape (rofi exit 1) means "do nothing"
+# 1. Let the user pick; Escape (rofi exit 1) means "do nothing".
+#    pipefail is off for this one pipeline so only rofi's status counts: a
+#    find error (unreadable folder) or the thumbnail loop dying of SIGPIPE
+#    (rofi closed before it finished) must not discard a valid pick.
+set +o pipefail
 CHOICE=$(list_wallpapers | rofi -dmenu -theme "$ROFI_THEME" -p "Select:") || exit 0
+set -o pipefail
 
 # 2. Apply the real landscape wallpaper and sync the theme
 if [ -n "$CHOICE" ]; then

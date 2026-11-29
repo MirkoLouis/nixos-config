@@ -11,16 +11,26 @@ let
   home    = config.home.homeDirectory;
   session = "wayland-session@hyprland.desktop.target";
 
-  # A user service that runs only in the UWSM Hyprland session (not Plasma)
+  # Error handler: when a Hyprland unit gives up, notify-unit-failed@<unit>
+  # pops a critical notification (wired in through OnFailure=)
+  onFailure = [ "notify-unit-failed@%n.service" ];
+
+  # A user service that runs only in the UWSM Hyprland session (not Plasma).
+  # Restarts 2 s after a crash; after 5 crashes in 60 s systemd stops trying
+  # and the OnFailure= handler tells you.
   hyprlandService = description: command: {
     Unit = {
       Description = description;
       PartOf = [ session ];
       After  = [ session ];
+      OnFailure             = onFailure;
+      StartLimitIntervalSec = 60;
+      StartLimitBurst       = 5;
     };
     Service = {
-      ExecStart = command;
-      Restart = "on-failure";
+      ExecStart  = command;
+      Restart    = "on-failure";
+      RestartSec = 2;
     };
     Install.WantedBy = [ session ];
   };
@@ -203,5 +213,17 @@ in
   systemd.user.services = {
     ashell      = hyprlandService "ashell status bar" "${pkgs.ashell}/bin/ashell";
     awww-daemon = hyprlandService "Wallpaper daemon"  "${pkgs.awww}/bin/awww-daemon";
+
+    # hypridle's unit comes from services.hypridle; add the same error handler
+    hypridle.Unit.OnFailure = onFailure;
+
+    # Error handler (template): `%i` is the failed unit's name
+    "notify-unit-failed@" = {
+      Unit.Description = "Notify that %i failed";
+      Service = {
+        Type      = "oneshot";
+        ExecStart = "${pkgs.libnotify}/bin/notify-send -u critical -a systemd \"%i failed\" \"It stopped restarting. Details: journalctl --user -u %i\"";
+      };
+    };
   };
 }
