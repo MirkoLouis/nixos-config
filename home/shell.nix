@@ -13,6 +13,18 @@
 
   # ── fish init: host-only nixos-* commands, aliases, greeting, `!!` ───────
   xdg.configFile."fish/conf.d/custom_init.fish".text = ''
+    # Inside the distrobox (Ubuntu's fish 4.2.1): shadow __fish_initialized
+    # with a global. 4.2.1 ends __fish_config_interactive with a scope-less
+    # `set __fish_initialized 3800`, which would otherwise rewrite the
+    # universal value in the shared ~/.config/fish/fish_variables. The host's
+    # fish >= 4.3 then saw 3800 < 4300 and re-ran its key-bindings migration
+    # ("fish: upgraded to version >= 4.3.0 …") in the next terminal.
+    # conf.d loads before __fish_config_interactive (first prompt), so the
+    # global exists first. Drop this once the distrobox's fish is >= 4.3.
+    if set -q CONTAINER_ID
+        set -g __fish_initialized 4300
+    end
+
     if not set -q CONTAINER_ID
         fish_add_path /home/mirkolouis/.local/bin
 
