@@ -99,6 +99,19 @@ in
       RememberLastUser    = true;
       RememberLastSession = true;
     };
+    # Decode the login video in software. With hardware decoding, Qt
+    # Multimedia (FFmpeg) opens the first VA-API render node that works:
+    # renderD128 = NVIDIA (nvidia-vaapi-driver), while the greeter draws on
+    # the Intel GPU. Every frame then fails the cross-GPU export
+    # ("vaExportSurfaceHandle failed"), and sometimes both players hang after
+    # their first frame, freezing the greeter (boots 2026-11-27, 2026-11-30).
+    # An empty QT_FFMPEG_DECODING_HW_DEVICE_TYPES = no hardware decoders.
+    # This value REPLACES NixOS's kwin default, so layer-shell is repeated.
+    # SDDM splits this list on commas.
+    settings.General.GreeterEnvironment = lib.concatStringsSep "," [
+      "QT_WAYLAND_SHELL_INTEGRATION=layer-shell"
+      "QT_FFMPEG_DECODING_HW_DEVICE_TYPES="
+    ];
     extraPackages = with pkgs; [
       custom-astronaut
       kdePackages.qtsvg
