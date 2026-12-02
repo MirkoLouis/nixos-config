@@ -21,8 +21,8 @@
   };
 
   # ── Templates (relative to ~/.config/wallust/templates) ──────────────────
-  # colors.sh is sourced by `changetheme` (color6 = active, color8 = inactive
-  # border)
+  # colors.sh is sourced by `changetheme` (color6 = active border; the
+  # inactive border is a fixed palette color, see scripts.nix)
   xdg.configFile."wallust/templates/colors.sh".text = ''
     background="{{background}}"
     foreground="{{foreground}}"

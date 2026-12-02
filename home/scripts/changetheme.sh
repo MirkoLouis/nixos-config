@@ -19,19 +19,19 @@ if [ ! -f "$COLORS_FILE" ]; then
   exit 1
 fi
 color6=""
-color8=""
 # shellcheck source=/dev/null
 source "$COLORS_FILE"
 
-# Both border colors must be present before touching Hyprland
-if [ -z "$color6" ] || [ -z "$color8" ]; then
-  echo "changetheme: colors.sh is missing color6 or color8" >&2
+# The active border color must be present before touching Hyprland
+if [ -z "$color6" ]; then
+  echo "changetheme: colors.sh is missing color6" >&2
   exit 1
 fi
 
-# Strip the '#' for Hyprland formatting
+# Active follows the wallpaper; inactive is the fixed palette color from the
+# Nix preamble (INACTIVE_BORDER) so focus stays distinguishable
 ACTIVE="${color6//#/}"
-INACTIVE="${color8//#/}"
+INACTIVE="$INACTIVE_BORDER"
 
 # --- HYPRLAND ---
 hyprctl eval "hl.config({ general = { [\"col.active_border\"] = \"rgb($ACTIVE)\", [\"col.inactive_border\"] = \"rgb($INACTIVE)\" } })" > /dev/null

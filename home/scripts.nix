@@ -56,6 +56,8 @@ let
     changetheme = mkScript {
       name = "changetheme";
       runtimeInputs = [ pkgs.wallust hyprland pkgs.kitty ];
+      # Fixed inactive border: wallust's color8 sits too close to color6
+      vars = { INACTIVE_BORDER = palette.currentLine; };
     };
 
     wallpicker = mkScript {

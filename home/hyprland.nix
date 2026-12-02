@@ -90,7 +90,7 @@ in
           gaps_out    = 5;
           border_size = 2;
           "col.active_border"   = "rgb(${palette.purple})";   # focus indicator
-          "col.inactive_border" = "rgb(${palette.comment})";
+          "col.inactive_border" = "rgb(${palette.currentLine})";  # dark gray, contrasts any active color
         };
         input = {
           follow_mouse   = 0;
