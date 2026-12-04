@@ -32,7 +32,6 @@
     lrzip	# archive library
     libnotify	# send notification via notify-send
     handbrake	# all-around media transcoder
-    apostrophe	# md file viewer
     librewolf	# firefox fork
     brave	# the one and only brave browser
     libimobiledevice	# for usb tethering
@@ -59,7 +58,6 @@
     brightnessctl # cli for brightness
     hyprshot	# hyprland screenshotter
     grim	# for all screens screenshot support
-    hyprviz	# gui way to setup hyprland
     hyprpolkitagent	# for apps to request sudo acess
     wallust	# another color picker
     cliphist		# for clipboard menu
