@@ -86,6 +86,7 @@
   programs.firefox.enable   = true;
   programs.fish.enable      = true;
   programs.gamemode.enable  = true; # Boosts CPU/GPU performance on demand for games
+  programs.gpu-screen-recorder.enable = true;
 
   programs.steam = {
     enable                       = true;
