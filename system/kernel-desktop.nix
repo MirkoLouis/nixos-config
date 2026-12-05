@@ -65,6 +65,14 @@ in
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
+    # VA-API driver for the Intel iGPU (Tiger Lake = iHD). Without it,
+    # VA-API encoders on the iGPU (gpu-screen-recorder, browsers, OBS)
+    # find no hardware encoder and fall back to software encoding.
+    # Use Intel Quick Sync (QSV) as the recorder encoder: the i5-11260H's
+    # Xe iGPU has a Quick Sync media engine (H.264/HEVC/VP9 encode), used
+    # by gpu-screen-recorder through this VA-API driver. For gaming
+    # sessions, launch with `nvidia-offload gpu-screen-recorder-gtk` (NVENC).
+    extraPackages = with pkgs; [ intel-media-driver ];
   };
 
   services.xserver.videoDrivers = [ "nvidia" ];
