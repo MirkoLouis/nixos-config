@@ -37,6 +37,7 @@
     libimobiledevice	# for usb tethering
     proton-vpn 	# free VPN
     mission-center	# system monitor
+    gpu-screen-recorder-gtk	# needed for gpu-screen-recorder
 
     # Heker
     nmap	# network mapping
@@ -88,7 +89,6 @@
   programs.gamemode.enable  = true; # Boosts CPU/GPU performance on demand for games
   programs.gpu-screen-recorder = {
     enable = true;
-    ui.enable = true;
   };
 
   programs.steam = {
