@@ -38,6 +38,7 @@
     proton-vpn 	# free VPN
     mission-center	# system monitor
     gpu-screen-recorder-gtk	# needed for gpu-screen-recorder
+    peazip	# archive app with gui
 
     # Heker
     nmap	# network mapping
@@ -76,7 +77,6 @@
     # KDE applications
     kdePackages.dolphin
     kdePackages.kate
-    kdePackages.ark
     kdePackages.okular
     kdePackages.kfind
     kdePackages.filelight
