@@ -69,7 +69,8 @@
     # Gaming
     heroic      # Open-source Epic / GOG launcher
     lutris      # Universal game manager
-    protonup-qt # GE-Proton version manager
+    protonup-qt # Proton Downloader and Installer
+    protonplus	# Proton Downloader and Installer 2
     mangohud    # In-game performance overlay
     protontricks	# a gui for winetricks
     winetricks	# provides a cli to tweak wine prefixes
