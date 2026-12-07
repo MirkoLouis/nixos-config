@@ -50,7 +50,7 @@ holds. Section names in quotes are the `# ══ … ══` banners inside a fi
 | `home/rofi.nix` | rofi launcher config, plugins (`rofi-calc`, SUPER+equal), Dracula theme, wallpaper-picker themes |
 | `home/wallust.nix` | wallust settings and templates (wallpaper → colors for borders and kitty) |
 | `home/scripts.nix` | Packages the helper scripts (`writeShellApplication`): runtime dependencies and the values passed in (colors, paths, cheatsheet `MIN_ROWS`) |
-| `home/scripts/*.sh` | Script sources: `cheatsheet` (SUPER+H; tips in `C3_ITEMS`), `wallpicker` (SUPER+Y), `changetheme`, `layoutswitch` (SUPER+SHIFT+L), `displaymenu` (SUPER+P), `wallpaper-restore`, `smart-focus` |
+| `home/scripts/*.sh` | Script sources: `cheatsheet` (SUPER+H; tips in `C3_ITEMS`), `wallpicker` (SUPER+Y), `changetheme`, `layoutswitch` (SUPER+SHIFT+L), `displaymenu` (SUPER+P), `regionrecord` (SUPER+SHIFT+R), `wallpaper-restore`, `smart-focus` |
 
 ## Layout
 
@@ -87,6 +87,7 @@ holds. Section names in quotes are the `# ══ … ══` banners inside a fi
 │       ├── changetheme.sh       wallust → borders + kitty
 │       ├── layoutswitch.sh      SUPER+SHIFT+L, ashell layout icon
 │       ├── displaymenu.sh       SUPER+P, extend / duplicate
+│       ├── regionrecord.sh      SUPER+SHIFT+R, region recording toggle
 │       ├── wallpaper-restore.sh default wallpaper at login
 │       └── smart-focus.sh       layout-aware focus (unbound)
 ├── frover.txt                   fastfetch logo
@@ -152,6 +153,13 @@ Roll back: pick the previous generation in the boot menu, or
   first, because a rule that omits `mirror` keeps an existing one. There
   are deliberately no single-screen modes: disabling eDP-1 at runtime froze
   the session twice; unplug the cable for laptop-only.
+- SUPER+SHIFT+R (`regionrecord`) drag-selects a region with slurp and
+  records only that area with gpu-screen-recorder (`-w region`, so no
+  re-encode to crop later) to `~/Videos/Recording-<date>.mp4`; press again
+  to stop and save. Desktop audio and mic are separate tracks (one `-a`
+  each), so the mic can be dropped in HandBrake. The script runs the
+  recorder with job control (`set -m`): otherwise bash starts it with
+  SIGINT ignored and the stop never arrives.
 - rofi plugins go in `programs.rofi.plugins` (`home/rofi.nix`): rofi only
   loads plugins built into its own package, so a plugin in
   `environment.systemPackages` does nothing.

@@ -148,6 +148,9 @@ in
         (bind "CTRL + Print"  (exec "bash -c 'grim ${screenshotDir}/${screenshotFile} && notify-send \"Screenshot Saved\" \"All screens captured and saved to ${screenshotDir}\"'") "Capture All Screens")
         (bind "SUPER + Print" (hyprshot "output") "Take Monitor Screenshot")
 
+        # Screen recording: drag-select a region; press again to stop + save
+        (bind "SUPER + SHIFT + R" (exec (lib.getExe scripts.regionrecord)) "Record Screen Region (Toggle)")
+
         # Directional focus
         (bind "SUPER + Left"  ''hl.dsp.focus({ direction = "l" })'' "Focus Left")
         (bind "SUPER + Right" ''hl.dsp.focus({ direction = "r" })'' "Focus Right")

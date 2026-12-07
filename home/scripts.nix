@@ -105,6 +105,14 @@ let
       };
     };
 
+    # gpu-screen-recorder itself stays on the system PATH (NixOS module
+    # wrapper); procps not needed: the script checks /proc directly
+    regionrecord = mkScript {
+      name = "regionrecord";
+      runtimeInputs = [ pkgs.slurp pkgs.libnotify pkgs.coreutils ];
+      vars.VIDEO_DIR = "${home}/Videos";
+    };
+
     wallpaperRestore = mkScript {
       name = "wallpaper-restore";
       runtimeInputs = [ pkgs.awww changetheme ];
