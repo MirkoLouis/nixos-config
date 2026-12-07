@@ -26,6 +26,12 @@ let
       text = preamble vars + builtins.readFile (./scripts + "/${name}.sh");
     };
 
+  # Shared hl.monitor rules (also loaded by home/hyprland.nix)
+  monitors = import ./monitors.nix;
+
+  # Nix attrset → single-line Lua table literal
+  toLuaLine = lib.generators.toLua { multiline = false; };
+
   # Palette colors the cheatsheet uses, as COLOR_<NAME> variables
   cheatsheetColors = {
     COLOR_BG           = palette.bg;
@@ -82,6 +88,20 @@ let
         # Rows per column; 16 fits the laptop panel (eDP-1, 1600x900 logical
         # at scale 1.2). The script grows it only if content would spill.
         MIN_ROWS = "16";
+      };
+    };
+
+    # Rules come from ./monitors.nix as one-line Lua tables, so the menu
+    # re-applies exactly what Hyprland loads at startup
+    displaymenu = mkScript {
+      name = "displaymenu";
+      runtimeInputs = [ hyprland pkgs.jq pkgs.rofi pkgs.libnotify ];
+      vars = {
+        LAPTOP_OUTPUT = monitors.laptop.output;
+        HOME_DESC     = lib.removePrefix "desc:" monitors.home.output;
+        LAPTOP_RULE   = toLuaLine monitors.laptop;
+        HOME_RULE     = toLuaLine monitors.home;
+        FALLBACK_RULE = toLuaLine monitors.fallback;
       };
     };
 

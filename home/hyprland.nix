@@ -84,10 +84,9 @@ in
 
     settings = {
       # ── Monitors ───────────────────────────────────────────────────────────
-      monitor = [
-        { output = "HDMI-A-1"; mode = "1920x1080@180.00"; position = "0x0";    scale = 1; }
-        { output = "eDP-1";    mode = "1920x1080@144.00"; position = "1920x0"; scale = 1.2; }
-      ];
+      # Rules live in ./monitors.nix (shared with the displaymenu script);
+      # the empty-output fallback catches any display without its own rule
+      monitor = with import ./monitors.nix; [ home laptop fallback ];
 
       # ── General, input, xwayland, scrolling layout ─────────────────────────
       config = {
@@ -132,6 +131,7 @@ in
         # System
         (bind "SUPER + M" (exec "wlogout -b 4 -T 300 -B 300") "Launch Power Menu")
         (bind "SUPER + Y" (exec (lib.getExe scripts.wallpicker)) "Launch Film Tape Wallpaper Picker")
+        (bind "SUPER + P" (exec (lib.getExe scripts.displaymenu)) "Display Mode (Extend / Duplicate)")
         (bind "SUPER + C" "hl.dsp.window.close()" "Close Active Window")
         (bind "SUPER + O" (exec "pavucontrol") "Launch Audio Center")
 
