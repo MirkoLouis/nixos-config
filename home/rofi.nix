@@ -1,4 +1,4 @@
-{ config, palette, ... }:
+{ config, pkgs, palette, ... }:
 
 # ══ Rofi launcher ════════════════════════════════════════════════════════════
 # Main config + Dracula theme through programs.rofi; the wallpaper-picker
@@ -14,6 +14,10 @@ in
   programs.rofi = {
     enable = true;
     font = "${palette.font.mono} 12";
+
+    # rofi only loads plugins from its own lib/rofi, so a plugin in
+    # systemPackages is invisible to it; this builds rofi with them wrapped in
+    plugins = [ pkgs.rofi-calc ];  # `calc` mode (SUPER + equal)
 
     # ── configuration { … } (only the keys set in the old config.rasi) ─────
     extraConfig = {

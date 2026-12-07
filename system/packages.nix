@@ -65,7 +65,6 @@
     cliphist		# for clipboard menu
     wl-clipboard	# for clipboard menu
     wlogout	# logout/shutdown/reboot menu
-    rofi-calc	# on-demand calculator
 
     # Gaming
     heroic      # Open-source Epic / GOG launcher

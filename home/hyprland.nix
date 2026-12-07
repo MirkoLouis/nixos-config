@@ -61,7 +61,14 @@ let
     lib.concatMap (i: workspacePair (toString i) (toString i)) (lib.range 1 9)
     ++ workspacePair "0" "10";
 
-  screenshotDir = "~/Pictures/Screenshots";
+  # ── Screenshots ────────────────────────────────────────────────────────────
+  # One filename scheme for hyprshot and grim; $(date …) is expanded by the
+  # shell exec_cmd runs the bind in, at the moment the key is pressed
+  screenshotDir  = "~/Pictures/Screenshots";
+  screenshotFile = "Screenshot-$(date +%Y-%m-%d-%H%M%S).png";
+
+  # hyprshot in a given mode (region/window/output), saved under the shared name
+  hyprshot = mode: exec "hyprshot -m ${mode} -o ${screenshotDir} -f ${screenshotFile}";
 in
 {
   wayland.windowManager.hyprland = {
@@ -120,6 +127,7 @@ in
         (bind "SUPER + E" (exec "uwsm app -- nautilus") "Launch Nautilus")
         (bind "SUPER + B" (exec "uwsm app -- firefox") "Launch Firefox")
         (bind "SUPER + H" (exec (lib.getExe scripts.cheatsheet)) "Launch Keybind & Tips Cheatsheet")
+        (bind "SUPER + equal" (exec "rofi -show calc -modes calc -no-show-match -no-sort") "Launch Rofi Calculator")
 
         # System
         (bind "SUPER + M" (exec "wlogout -b 4 -T 300 -B 300") "Launch Power Menu")
@@ -131,10 +139,10 @@ in
         (bind "SUPER + V" (exec "bash -c 'cliphist list | rofi -dmenu -p \"Clipboard\" | cliphist decode | wl-copy'") "Clipboard History")
 
         # Screenshots
-        (bind "Print"         (exec "hyprshot -m region -o ${screenshotDir}") "Take Region Screenshot")
-        (bind "SHIFT + Print" (exec "hyprshot -m window -o ${screenshotDir}") "Take Window Screenshot")
-        (bind "CTRL + Print"  (exec "bash -c 'grim ${screenshotDir}/Screenshot-$(date +%Y-%m-%d-%H%M%S).png && notify-send \"Screenshot Saved\" \"All screens captured and saved to ${screenshotDir}\"'") "Capture All Screens")
-        (bind "SUPER + Print" (exec "hyprshot -m output -o ${screenshotDir}") "Take Monitor Screenshot")
+        (bind "Print"         (hyprshot "region") "Take Region Screenshot")
+        (bind "SHIFT + Print" (hyprshot "window") "Take Window Screenshot")
+        (bind "CTRL + Print"  (exec "bash -c 'grim ${screenshotDir}/${screenshotFile} && notify-send \"Screenshot Saved\" \"All screens captured and saved to ${screenshotDir}\"'") "Capture All Screens")
+        (bind "SUPER + Print" (hyprshot "output") "Take Monitor Screenshot")
 
         # Directional focus
         (bind "SUPER + Left"  ''hl.dsp.focus({ direction = "l" })'' "Focus Left")
