@@ -64,6 +64,9 @@ let
   # ── Screenshots ────────────────────────────────────────────────────────────
   # One filename scheme for hyprshot and grim; $(date …) is expanded by the
   # shell exec_cmd runs the bind in, at the moment the key is pressed
+  # Shared hl.monitor rules (also used by the displaymenu script)
+  monitors = import ./monitors.nix;
+
   screenshotDir  = "~/Pictures/Screenshots";
   screenshotFile = "Screenshot-$(date +%Y-%m-%d-%H%M%S).png";
 
@@ -86,7 +89,8 @@ in
       # ── Monitors ───────────────────────────────────────────────────────────
       # Rules live in ./monitors.nix (shared with the displaymenu script);
       # the empty-output fallback catches any display without its own rule
-      monitor = with import ./monitors.nix; [ home laptop fallback ];
+      # (explicit names, not `with`: the let-bound `home` would shadow it)
+      monitor = [ monitors.home monitors.laptop monitors.fallback ];
 
       # ── General, input, xwayland, scrolling layout ─────────────────────────
       config = {
