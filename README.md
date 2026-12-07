@@ -44,12 +44,13 @@ holds. Section names in quotes are the `# ══ … ══` banners inside a fi
 
 | File | What this file contains |
 |---|---|
-| `home/hyprland.nix` | Hyprland Lua config as Nix data: `settings.monitor`, `settings.config` (gaps, borders, input, scrolling layout), `settings.bind` (keybinds; order = cheatsheet order), `window_rule`, `workspace_rule`, startup (`on`). Also hypridle (idle dim), cliphist (SUPER+V), wlogout (SUPER+M), the Hyprland-only services and their failure notifier |
+| `home/hyprland.nix` | Hyprland Lua config as Nix data: `settings.monitor` (rules from `home/monitors.nix`), `settings.config` (gaps, borders, input, scrolling layout), `settings.bind` (keybinds; order = cheatsheet order), `window_rule`, `workspace_rule`, startup (`on`). Also hypridle (idle dim), cliphist (SUPER+V), wlogout (SUPER+M), screenshot binds (Print variants, one `Screenshot-<date>.png` name scheme), the Hyprland-only services and their failure notifier |
+| `home/monitors.nix` | Monitor rules as plain data (not a module): laptop panel, home monitor matched by `desc:`, fallback for any other display. Imported by `hyprland.nix` and `scripts.nix` (`displaymenu`) |
 | `home/ashell.nix` | ashell status bar: modules, layout indicator, window title, settings panel, colors |
-| `home/rofi.nix` | rofi launcher config, Dracula theme, wallpaper-picker themes |
+| `home/rofi.nix` | rofi launcher config, plugins (`rofi-calc`, SUPER+equal), Dracula theme, wallpaper-picker themes |
 | `home/wallust.nix` | wallust settings and templates (wallpaper → colors for borders and kitty) |
 | `home/scripts.nix` | Packages the helper scripts (`writeShellApplication`): runtime dependencies and the values passed in (colors, paths, cheatsheet `MIN_ROWS`) |
-| `home/scripts/*.sh` | Script sources: `cheatsheet` (SUPER+H; tips in `C3_ITEMS`), `wallpicker` (SUPER+Y), `changetheme`, `layoutswitch` (SUPER+SHIFT+L), `wallpaper-restore`, `smart-focus` |
+| `home/scripts/*.sh` | Script sources: `cheatsheet` (SUPER+H; tips in `C3_ITEMS`), `wallpicker` (SUPER+Y), `changetheme`, `layoutswitch` (SUPER+SHIFT+L), `displaymenu` (SUPER+P), `wallpaper-restore`, `smart-focus` |
 
 ## Layout
 
@@ -75,8 +76,9 @@ holds. Section names in quotes are the `# ══ … ══` banners inside a fi
 │   ├── notifications.nix        dunst, udiskie
 │   ├── desktop.nix              Wayland env vars, Electron flags, autostart
 │   ├── hyprland.nix             Hyprland (Lua as Nix data), hypridle, cliphist, wlogout, services
+│   ├── monitors.nix             monitor rules (data, shared with displaymenu)
 │   ├── ashell.nix               status bar
-│   ├── rofi.nix                 launcher + themes
+│   ├── rofi.nix                 launcher + plugins (rofi-calc) + themes
 │   ├── wallust.nix              wallpaper → colors
 │   ├── scripts.nix              packages the helper scripts
 │   └── scripts/
@@ -84,6 +86,7 @@ holds. Section names in quotes are the `# ══ … ══` banners inside a fi
 │       ├── wallpicker.sh        SUPER+Y
 │       ├── changetheme.sh       wallust → borders + kitty
 │       ├── layoutswitch.sh      SUPER+SHIFT+L, ashell layout icon
+│       ├── displaymenu.sh       SUPER+P, extend / duplicate
 │       ├── wallpaper-restore.sh default wallpaper at login
 │       └── smart-focus.sh       layout-aware focus (unbound)
 ├── frover.txt                   fastfetch logo
@@ -139,6 +142,19 @@ Roll back: pick the previous generation in the boot menu, or
 - Colors come from `home/theme.nix`; at runtime `changetheme` (SUPER+Y via
   `wallpicker`) recolors Hyprland borders and kitty from the wallpaper with
   wallust.
+- Monitors (`home/monitors.nix`): the home monitor is matched by its
+  `desc:` (EDID description), not the HDMI port, so other displays on that
+  port don't inherit its 180 Hz mode. Any other display (TV, projector)
+  gets the fallback rule: native mode, extended next to the laptop.
+- SUPER+P (`displaymenu`) switches the external display between Extend and
+  Duplicate live with `hyprctl eval` (no reload, so runtime border colors
+  and the layout toggle survive). Every rule it sends sets `mirror = ""`
+  first, because a rule that omits `mirror` keeps an existing one. There
+  are deliberately no single-screen modes: disabling eDP-1 at runtime froze
+  the session twice; unplug the cable for laptop-only.
+- rofi plugins go in `programs.rofi.plugins` (`home/rofi.nix`): rofi only
+  loads plugins built into its own package, so a plugin in
+  `environment.systemPackages` does nothing.
 
 ## Conventions
 
