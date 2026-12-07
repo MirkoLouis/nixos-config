@@ -20,7 +20,9 @@ apply_rule() {
   local output="$2"
   local extra="$3"
   local result
-  result=$(hyprctl eval "local r = $base; r.output = \"$output\"; r.disabled = false; $extra hl.monitor(r)")
+  # mirror = "" explicitly: a rule that just omits mirror keeps an existing
+  # one, so Duplicate → Extend would stay mirrored (verified live)
+  result=$(hyprctl eval "local r = $base; r.output = \"$output\"; r.disabled = false; r.mirror = \"\"; $extra hl.monitor(r)")
   # hyprctl eval prints "ok" on success, the Lua error otherwise
   if [[ "$result" != "ok" ]]; then
     fail "Could not apply rule to $output: $result"
