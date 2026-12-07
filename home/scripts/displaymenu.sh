@@ -1,5 +1,7 @@
-# Win+P-style display menu: Extend / Duplicate / Laptop only / External only
-# for whatever external display is plugged in, applied live with
+# Win+P-style display menu: Extend / Duplicate for whatever external display
+# is plugged in (no single-screen modes: disabling eDP-1 at runtime froze
+# the session twice; unplugging the cable covers "laptop only"), applied
+# live with
 # `hyprctl eval` (no config edit, no reload, so runtime tweaks like the
 # wallust border colors and the layout toggle survive).
 # Provided by the Nix preamble: LAPTOP_OUTPUT, HOME_DESC, and LAPTOP_RULE /
@@ -50,10 +52,10 @@ if [[ "$EXTERNAL_DESC" == "$HOME_DESC"* ]]; then
 fi
 
 # ── 3. Ask which mode (Escape → rofi exits 1 → do nothing) ───────────────────
-CHOICE=$(printf '%s\n' "Extend" "Duplicate" "Laptop only" "External only" \
+CHOICE=$(printf '%s\n' "Extend" "Duplicate" \
   | rofi -dmenu -i -p "Display ($EXTERNAL)") || exit 0
 
-# ── 4. Apply it; the screen that stays on is always set up first ────────────
+# ── 4. Apply it; the laptop panel is always set up first ─────────────────────
 case "$CHOICE" in
   "Extend")
     apply_rule "$LAPTOP_RULE" "$LAPTOP_OUTPUT" ""
@@ -62,14 +64,6 @@ case "$CHOICE" in
   "Duplicate")
     apply_rule "$LAPTOP_RULE" "$LAPTOP_OUTPUT" ""
     apply_rule "$EXTERNAL_RULE" "$EXTERNAL" "r.mirror = \"$LAPTOP_OUTPUT\";"
-    ;;
-  "Laptop only")
-    apply_rule "$LAPTOP_RULE" "$LAPTOP_OUTPUT" ""
-    apply_rule "$EXTERNAL_RULE" "$EXTERNAL" "r.disabled = true;"
-    ;;
-  "External only")
-    apply_rule "$EXTERNAL_RULE" "$EXTERNAL" ""
-    apply_rule "$LAPTOP_RULE" "$LAPTOP_OUTPUT" "r.disabled = true;"
     ;;
   *)
     # Typed text that isn't a menu entry
