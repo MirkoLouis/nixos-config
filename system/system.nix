@@ -142,6 +142,30 @@
     enable = true;
     wifi.powersave = false;
     wifi.macAddress = "random";
+    dns = "systemd-resolved";  # hand DHCP/VPN DNS to resolved instead of writing resolv.conf
+  };
+
+  # System-wide DNS-over-TLS via Quad9 "Recommended" (malware blocking + DNSSEC
+  # validated server-side). "#dns.quad9.net" = name checked against the TLS cert.
+  # Opportunistic: falls back to plain DNS where port 853 is blocked (captive portals).
+  services.resolved = {
+    enable = true;
+    settings.Resolve = {
+      DNS = [
+        "9.9.9.9#dns.quad9.net"
+        "149.112.112.112#dns.quad9.net"
+        "2620:fe::fe#dns.quad9.net"
+        "2620:fe::9#dns.quad9.net"
+      ];
+      DNSOverTLS = "opportunistic";
+      # Route all names to the global servers above, not the router's DNS;
+      # more specific per-link domains (Tailscale MagicDNS, VPNs) still win
+      Domains = [ "~." ];
+      # Avahi owns .local (mDNS); keep resolved off port 5353 to avoid a clash
+      MulticastDNS = false;
+      # LLMNR: legacy Windows name protocol, spoofable on untrusted LANs
+      LLMNR = false;
+    };
   };
 
   # Tailscale — installed but not started on boot (start it manually)
