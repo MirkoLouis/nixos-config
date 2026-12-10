@@ -4,14 +4,16 @@ let
   # Quad9 "Recommended" resolvers (quad9.net/service/service-addresses-and-features);
   # one list feeds both systemd-resolved and NetworkManager's global DNS
   quad9Name = "dns.quad9.net";
-  quad9Addresses = [ "9.9.9.9" "149.112.112.112" "2620:fe::fe" "2620:fe::9" ];
+  # IPv4 only: this network has no global IPv6 (router advertises a route but
+  # no address), so the IPv6 servers 2620:fe::fe / 2620:fe::9 time out and
+  # stall lookups for 10-20 s whenever resolved switches to them
+  quad9Addresses = [ "9.9.9.9" "149.112.112.112" ];
 
   # resolved.conf syntax: ADDRESS#TLS-NAME
   quad9ForResolved = map (address: "${address}#${quad9Name}") quad9Addresses;
 
-  # NetworkManager.conf URI syntax: dns+tls://ADDRESS#TLS-NAME (IPv6 in brackets)
-  bracketIPv6 = address: if lib.hasInfix ":" address then "[${address}]" else address;
-  quad9ForNetworkManager = map (address: "dns+tls://${bracketIPv6 address}#${quad9Name}") quad9Addresses;
+  # NetworkManager.conf URI syntax: dns+tls://ADDRESS#TLS-NAME
+  quad9ForNetworkManager = map (address: "dns+tls://${address}#${quad9Name}") quad9Addresses;
 in
 {
   # ══ Nix (was nix.nix) ═══════════════════════════════════════════════════════
