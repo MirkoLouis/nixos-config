@@ -9,7 +9,12 @@ let
   # stall lookups for 10-20 s whenever resolved switches to them
   quad9Addresses = [ "9.9.9.9" "149.112.112.112" ];
 
-  # resolved.conf syntax: ADDRESS#TLS-NAME
+  # DNS-over-TLS switch. Off since 2026-12-11: the ISP drops ~25% of flows
+  # (per source port), and each failed TLS connection stalls lookups ~5 s.
+  # Set back to true once the ISP has fixed it.
+  useDnsOverTls = false;
+
+  # resolved.conf syntax: ADDRESS#TLS-NAME (the #name is only used with TLS)
   quad9ForResolved = map (address: "${address}#${quad9Name}") quad9Addresses;
 
   # NetworkManager.conf URI syntax: dns+tls://ADDRESS#TLS-NAME
@@ -161,17 +166,18 @@ in
     # Global DNS overrides every connection's DHCP/VPN DNS (NetworkManager.conf
     # [global-dns-domain-*]; "*" = default domain, list separator ","), so the
     # router's plain DNS is never handed to resolved
-    settings."global-dns-domain-*".servers = lib.concatStringsSep "," quad9ForNetworkManager;
+    settings."global-dns-domain-*".servers = lib.concatStringsSep ","
+      (if useDnsOverTls then quad9ForNetworkManager else quad9Addresses);
   };
 
-  # System-wide DNS-over-TLS via Quad9 "Recommended" (malware blocking + DNSSEC
-  # validated server-side). "#dns.quad9.net" = name checked against the TLS cert.
+  # System-wide DNS via Quad9 "Recommended" (malware blocking + DNSSEC validated
+  # server-side); DNS-over-TLS only when useDnsOverTls is set. "#dns.quad9.net" = name checked against the TLS cert.
   # Opportunistic: falls back to plain DNS where port 853 is blocked (captive portals).
   services.resolved = {
     enable = true;
     settings.Resolve = {
       DNS = quad9ForResolved;
-      DNSOverTLS = "opportunistic";
+      DNSOverTLS = if useDnsOverTls then "opportunistic" else false;
       # Global servers take part in "~." routing; NetworkManager also gives the
       # default-route link "~.", so the router's DNS is kept out via the global
       # DNS setting above. More specific domains (Tailscale MagicDNS) still win.
