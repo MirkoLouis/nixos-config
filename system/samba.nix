@@ -6,6 +6,10 @@
   services.samba = {
     enable = true;
     openFirewall = true;
+    # NetBIOS name service (legacy discovery); WS-Discovery below replaces it
+    nmbd.enable = false;
+    # Domain/NSS integration; not needed for a standalone server with local users
+    winbindd.enable = false;
     settings = {
       global = {
         "workgroup"     = "WORKGROUP";
@@ -62,6 +66,9 @@
     enable = true;
     nssmdns4 = true;
     openFirewall = true;
+    # Publish this host's addresses and user services (avahi-daemon.conf [publish]).
+    # Newer nixpkgs renames these to settings.publish.*; migrate after a
+    # flake update that has services.avahi.settings.
     publish = {
       enable = true;
       addresses = true;
