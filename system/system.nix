@@ -1,5 +1,18 @@
 { lib, pkgs, ... }:
 
+let
+  # Quad9 "Recommended" resolvers (quad9.net/service/service-addresses-and-features);
+  # one list feeds both systemd-resolved and NetworkManager's global DNS
+  quad9Name = "dns.quad9.net";
+  quad9Addresses = [ "9.9.9.9" "149.112.112.112" "2620:fe::fe" "2620:fe::9" ];
+
+  # resolved.conf syntax: ADDRESS#TLS-NAME
+  quad9ForResolved = map (address: "${address}#${quad9Name}") quad9Addresses;
+
+  # NetworkManager.conf URI syntax: dns+tls://ADDRESS#TLS-NAME (IPv6 in brackets)
+  bracketIPv6 = address: if lib.hasInfix ":" address then "[${address}]" else address;
+  quad9ForNetworkManager = map (address: "dns+tls://${bracketIPv6 address}#${quad9Name}") quad9Addresses;
+in
 {
   # ══ Nix (was nix.nix) ═══════════════════════════════════════════════════════
 
@@ -143,6 +156,10 @@
     wifi.powersave = false;
     wifi.macAddress = "random";
     dns = "systemd-resolved";  # hand DHCP/VPN DNS to resolved instead of writing resolv.conf
+    # Global DNS overrides every connection's DHCP/VPN DNS (NetworkManager.conf
+    # [global-dns-domain-*]; "*" = default domain, list separator ","), so the
+    # router's plain DNS is never handed to resolved
+    settings."global-dns-domain-*".servers = lib.concatStringsSep "," quad9ForNetworkManager;
   };
 
   # System-wide DNS-over-TLS via Quad9 "Recommended" (malware blocking + DNSSEC
@@ -151,15 +168,11 @@
   services.resolved = {
     enable = true;
     settings.Resolve = {
-      DNS = [
-        "9.9.9.9#dns.quad9.net"
-        "149.112.112.112#dns.quad9.net"
-        "2620:fe::fe#dns.quad9.net"
-        "2620:fe::9#dns.quad9.net"
-      ];
+      DNS = quad9ForResolved;
       DNSOverTLS = "opportunistic";
-      # Route all names to the global servers above, not the router's DNS;
-      # more specific per-link domains (Tailscale MagicDNS, VPNs) still win
+      # Global servers take part in "~." routing; NetworkManager also gives the
+      # default-route link "~.", so the router's DNS is kept out via the global
+      # DNS setting above. More specific domains (Tailscale MagicDNS) still win.
       Domains = [ "~." ];
       # Avahi owns .local (mDNS); keep resolved off port 5353 to avoid a clash
       MulticastDNS = false;
