@@ -12,7 +12,7 @@ let
   # DNS-over-TLS switch. Off since 2026-12-11: the ISP drops ~25% of flows
   # (per source port), and each failed TLS connection stalls lookups ~5 s.
   # Set back to true once the ISP has fixed it.
-  useDnsOverTls = false;
+  useDnsOverTls = true;
 
   # resolved.conf syntax: ADDRESS#TLS-NAME (the #name is only used with TLS)
   quad9ForResolved = map (address: "${address}#${quad9Name}") quad9Addresses;
