@@ -152,6 +152,31 @@ in
     alsa.enable        = true;
     alsa.support32Bit  = true; # Required for 32-bit Steam games
     pulse.enable       = true; # PulseAudio compatibility layer
+
+    # Drop-ins rendered to /etc/pipewire/<file>.conf.d/<name>.conf
+    extraConfig = {
+      pipewire."10-clock" = {
+        "context.properties" = {
+          # The ALC256 DAC (codec node 0x02) runs at 44100 and 48000 only.
+          # Allowing both lets the graph follow 44.1 kHz music bit-exact
+          # instead of resampling it to 48 kHz; mixed rates still resample.
+          "default.clock.allowed-rates" = [ 44100 48000 ];
+          # 256 frames = 5.3 ms at 48 kHz (default 1024 = 21.3 ms). Measured
+          # BUSY was ~18 us per cycle with 0 xruns, so there is headroom.
+          "default.clock.quantum" = 256;
+        };
+      };
+      pipewire-pulse."10-latency" = {
+        # Pulse apps (games, browsers) request 960/48000 (20 ms) by default;
+        # match the graph quantum. 256 is also PipeWire's pulse.min.quantum.
+        "pulse.properties"."pulse.default.req" = "256/48000";
+        "stream.properties"."resample.quality" = 10;
+      };
+      # Native PipeWire clients resample in their own stream, so the quality
+      # setting is needed here too (default 4). Flatpak apps read their
+      # runtime's client.conf instead and are not affected by this file.
+      client."10-resample"."stream.properties"."resample.quality" = 10;
+    };
   };
 
   # ══ Networking (was networking.nix) ═════════════════════════════════════════
