@@ -66,6 +66,21 @@
     enable = true;
     nssmdns4 = true;
     openFirewall = true;
+    # Bonjour advert for the Samba server, so mDNS-only clients (VLC for iOS,
+    # iOS Files, macOS Finder) list it under Local Network. Needed because
+    # nmbd (NetBIOS browsing) is off; static file, so it does not depend on
+    # smbd being built with Avahi support.
+    extraServiceFiles.smb = ''
+      <?xml version="1.0" standalone='no'?>
+      <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+      <service-group>
+        <name replace-wildcards="yes">%h</name>
+        <service>
+          <type>_smb._tcp</type>
+          <port>445</port>
+        </service>
+      </service-group>
+    '';
     # Publish this host's addresses and user services (avahi-daemon.conf [publish]).
     # Newer nixpkgs renames these to settings.publish.*; migrate after a
     # flake update that has services.avahi.settings.

@@ -9,9 +9,9 @@ let
   # stall lookups for 10-20 s whenever resolved switches to them
   quad9Addresses = [ "9.9.9.9" "149.112.112.112" ];
 
-  # DNS-over-TLS switch. Off since 2026-12-11: the ISP drops ~25% of flows
-  # (per source port), and each failed TLS connection stalls lookups ~5 s.
-  # Set back to true once the ISP has fixed it.
+  # DNS-over-TLS switch. Back on since 2026-12-11, after the ISP's flow loss
+  # (~25% of flows dropped per source port) stopped. If lookups stall in
+  # ~5 s steps again, set false: each failed TLS connection costs ~5 s.
   useDnsOverTls = true;
 
   # resolved.conf syntax: ADDRESS#TLS-NAME (the #name is only used with TLS)
