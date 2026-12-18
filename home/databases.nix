@@ -15,7 +15,9 @@
                     --socket=$DB_DIR/mysql.sock \
                     --mysqlx-socket=$DB_DIR/mysqlx.sock \
                     --pid-file=$DB_DIR/mysql.pid \
-                    --port=3306 > $DB_DIR/mysql.log 2>&1 &
+                    --bind-address=127.0.0.1 \
+                    --mysqlx-bind-address=127.0.0.1 \
+                    --port=3306> $DB_DIR/mysql.log 2>&1 &
                 echo "MySQL started in the background."
             end
 
