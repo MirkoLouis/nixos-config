@@ -54,11 +54,6 @@ in
 
   boot.supportedFilesystems = [ "ntfs" ];
 
-  # ══ CPU scheduler (was in services.nix) ═════════════════════════════════════
-
-  # sched-ext CPU schedulers (CachyOS) — currently off
-  services.scx.enable = false;
-
   # ══ Graphics (was graphics.nix) ═════════════════════════════════════════════
 
   # NVIDIA Prime (Intel iGPU + NVIDIA dGPU hybrid graphics)
