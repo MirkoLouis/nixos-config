@@ -82,6 +82,7 @@
     kdePackages.kfind
     kdePackages.filelight
     kdePackages.kamoso
+    kdePackages.kolourpaint
   ];
 
   # ── Programs (packages that need a NixOS module) ───────────────────────────
