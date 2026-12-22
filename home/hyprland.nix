@@ -180,12 +180,8 @@ in
         (bindNoDesc "SUPER + N" ''hl.dsp.workspace.toggle_special("notepad")'')
       ];
 
-      # ── Quick notepad: scratchpad workspace + floating popup styling ───────
-      workspace_rule = {
-        workspace        = "special:notepad";
-        on_created_empty = "kitty --class popup-notepad -e nano ${home}/Documents/QuickNotes.md";
-      };
-
+      # ── Quick notepad: floating popup styling ──────────────────────────────
+      # (the editor is launched by the workspace.created handler below)
       window_rule = {
         match.class  = "^(popup-notepad)$";
         float        = true;
@@ -197,17 +193,35 @@ in
         animation    = "popin";
       };
 
-      # ── Session start: polkit agent, then wallpaper + theme sync ───────────
-      on = {
-        _args = [
-          "hyprland.start"
-          (mkLuaInline ''
-            function()
-              hl.exec_cmd("systemctl --user start hyprpolkitagent")
-              hl.exec_cmd(${builtins.toJSON (lib.getExe scripts.wallpaperRestore)})
-            end'')
-        ];
-      };
+      on = [
+        # ── Session start: polkit agent, then wallpaper + theme sync ─────────
+        {
+          _args = [
+            "hyprland.start"
+            (mkLuaInline ''
+              function()
+                hl.exec_cmd("systemctl --user start hyprpolkitagent")
+                hl.exec_cmd(${builtins.toJSON (lib.getExe scripts.wallpaperRestore)})
+              end'')
+          ];
+        }
+
+        # ── Quick notepad: open the editor when special:notepad is created
+        # empty (replaces the deprecated on_created_empty workspace rule)
+        {
+          _args = [
+            "workspace.created"
+            (mkLuaInline ''
+              function(ws)
+                if not ws.is_empty or ws.addressable_name ~= "special:notepad" then return end
+                hl.exec_cmd(
+                  ${builtins.toJSON "kitty --class popup-notepad -e nano ${home}/Documents/QuickNotes.md"},
+                  { workspace = "special:notepad silent" }
+                )
+              end'')
+          ];
+        }
+      ];
     };
   };
 
