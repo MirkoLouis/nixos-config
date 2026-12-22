@@ -198,7 +198,7 @@ SELECTED_IDX=$(printf "%s\n" "${ROWS[@]}" | rofi -dmenu -i -markup-rows \
       background-color: transparent;
       text-color: #$COLOR_FG;
       border-radius: 5px;
-      padding: 3px 10px;
+      padding: 4px 10px;
     }
     element selected.normal {
       background-color: #$COLOR_CURRENT_LINE;
