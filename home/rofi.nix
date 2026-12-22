@@ -13,14 +13,13 @@ in
 {
   programs.rofi = {
     enable = true;
-    font = "${palette.font.mono} 12";
-
     # rofi only loads plugins from its own lib/rofi, so a plugin in
     # systemPackages is invisible to it; this builds rofi with them wrapped in
     plugins = [ pkgs.rofi-calc ];  # `calc` mode (SUPER + equal)
 
     # ── configuration { … } (only the keys set in the old config.rasi) ─────
-    extraConfig = {
+    settings = {
+      font                = "${palette.font.mono} 12";
       modes               = "window,drun,run,combi";
       combi-modes         = "window,drun,run";
       show-icons          = true;

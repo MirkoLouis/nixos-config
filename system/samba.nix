@@ -81,13 +81,11 @@
         </service>
       </service-group>
     '';
-    # Publish this host's addresses and user services (avahi-daemon.conf [publish]).
-    # Newer nixpkgs renames these to settings.publish.*; migrate after a
-    # flake update that has services.avahi.settings.
-    publish = {
-      enable = true;
-      addresses = true;
-      userServices = true;
+    # Publish this host's addresses and user services (avahi-daemon.conf [publish])
+    settings.publish = {
+      disable-publishing              = false;
+      publish-addresses               = true;
+      disable-user-service-publishing = false;
     };
   };
   
