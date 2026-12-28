@@ -125,6 +125,8 @@ in
 
   # KDE Plasma 6 desktop (Wayland session)
   services.desktopManager.plasma6.enable = true;
+  # Plasma installs Ark by default; PeaZip replaces it (system/packages.nix)
+  environment.plasma6.excludePackages = [ pkgs.kdePackages.ark ];
 
   # Hyprland
   programs.hyprland = {

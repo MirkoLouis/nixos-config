@@ -14,6 +14,33 @@ let
     "vnd.debian.binary-package" "x-rpm" "x-source-rpm"
     "vnd.ms-cab-compressed" "vnd.efi.iso"
   ];
+
+  # Video and audio, plus the media types filed under application/.
+  # The globs are expanded from shared-mime-info when the system is built.
+  mediaMimeTypes = [ "video/*" "audio/*" ] ++ map (type: "application/${type}") [
+    "ogg" "mxf" "ram" "sdp" "xspf+xml" "x-matroska" "x-shorten"
+    "vnd.apple.mpegurl" "vnd.ms-asf" "vnd.ms-wpl" "vnd.rn-realmedia"
+    "x-quicktime-media-link"
+  ];
+
+  # Images nomacs can decode. Not image/*: that also covers project and
+  # document files (xcf, psd, djvu, dwg, eps) that belong to other apps.
+  imageMimeTypes = map (type: "image/${type}") [
+    # Common formats
+    "jpeg" "png" "apng" "gif" "webp" "avif" "heif" "jxl" "bmp" "tiff"
+    "svg+xml" "svg+xml-compressed" "qoi" "jp2" "vnd.microsoft.icon"
+    "vnd.ms-dds" "vnd.wap.wbmp" "x-tga" "x-icns" "x-portable-bitmap"
+    "x-portable-graymap" "x-portable-pixmap" "x-xbitmap" "x-xpixmap"
+    # Camera RAW
+    "x-adobe-dng" "x-canon-cr2" "x-canon-cr3" "x-canon-crw" "x-fuji-raf"
+    "x-hasselblad-3fr" "x-leaf-mos" "x-minolta-mrw" "x-nikon-nef"
+    "x-nikon-nrw" "x-olympus-orf" "x-panasonic-rw" "x-panasonic-rw2"
+    "x-pentax-pef" "x-phaseone-iiq" "x-samsung-srw" "x-sigma-x3f"
+    "x-sony-arw"
+  ];
+
+  # One default app (.desktop id) for a list of MIME types
+  openWith = desktopFile: mimeTypes: lib.genAttrs mimeTypes (_: desktopFile);
 in
 {
   # ── System Packages ────────────────────────────────────────────────────────
@@ -132,10 +159,14 @@ in
     package = pkgs.wireshark;   # GUI version (default is CLI-only)
   };
 
-  # ── Default archive app: PeaZip (instead of Ark, which Plasma installs) ────
+  # ── Default apps: PeaZip (archives), VLC (video/audio), nomacs (images) ────
   # Written to /etc/xdg/mimeapps.list. A choice made in a file manager's
   # "Open With" (~/.config/mimeapps.list) still wins over this.
-  xdg.mime.defaultApplications = lib.genAttrs archiveMimeTypes (_: "peazip.desktop");
+  # VLC is the Flatpak (installed through Bazaar), not a package above.
+  xdg.mime.defaultApplications =
+    openWith "peazip.desktop" archiveMimeTypes
+    // openWith "org.videolan.VLC.desktop" mediaMimeTypes
+    // openWith "org.nomacs.ImageLounge.desktop" imageMimeTypes;
 
   # Mission Center: per-process network stats and sensors
   # (replaces its "additional setup" script, which can't run on NixOS)
