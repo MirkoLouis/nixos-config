@@ -1,5 +1,20 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
+let
+  # Archive types PeaZip opens by default. These are the canonical
+  # shared-mime-info names; PeaZip's own .desktop file lists only aliases for
+  # some (x-rar, x-cd-image), so rar and iso would otherwise go to another app.
+  archiveMimeTypes = map (type: "application/${type}") [
+    "zip" "vnd.rar" "x-7z-compressed" "x-arj" "x-lha" "x-stuffit" "x-xar"
+    "x-tar" "x-compressed-tar" "x-bzip2-compressed-tar" "x-xz-compressed-tar"
+    "x-zstd-compressed-tar" "x-lzma-compressed-tar" "x-lzip-compressed-tar"
+    "x-lz4-compressed-tar" "x-lrzip-compressed-tar" "x-tzo" "x-tarz"
+    "gzip" "x-bzip2" "x-xz" "zstd" "x-lzma" "x-lzip" "x-lz4" "x-lzop"
+    "x-lrzip" "x-compress" "x-cpio" "x-archive"
+    "vnd.debian.binary-package" "x-rpm" "x-source-rpm"
+    "vnd.ms-cab-compressed" "vnd.efi.iso"
+  ];
+in
 {
   # ── System Packages ────────────────────────────────────────────────────────
   environment.systemPackages = with pkgs; [
@@ -38,7 +53,9 @@
     proton-vpn 	# free VPN
     mission-center	# system monitor
     gpu-screen-recorder-gtk	# needed for gpu-screen-recorder
-    peazip	# archive app with gui
+    # archive app with gui (default, see xdg.mime below); the stock package's
+    # 7zz has the unfree RAR code removed and can't extract most .rar files
+    (peazip.override { _7zz = _7zz-rar; })
 
     # Heker
     nmap	# network mapping
@@ -114,6 +131,11 @@
     enable  = true;
     package = pkgs.wireshark;   # GUI version (default is CLI-only)
   };
+
+  # ── Default archive app: PeaZip (instead of Ark, which Plasma installs) ────
+  # Written to /etc/xdg/mimeapps.list. A choice made in a file manager's
+  # "Open With" (~/.config/mimeapps.list) still wins over this.
+  xdg.mime.defaultApplications = lib.genAttrs archiveMimeTypes (_: "peazip.desktop");
 
   # Mission Center: per-process network stats and sensors
   # (replaces its "additional setup" script, which can't run on NixOS)
